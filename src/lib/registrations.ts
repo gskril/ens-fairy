@@ -19,16 +19,8 @@ import { type SupportedChainId, getChain } from './wagmi'
 
 export { shortMessage }
 
-/**
- * Registrations made through the site, found by scanning the registrar's
- * NameRegistered logs for our referrer (an indexed topic, so the RPC filters).
- *
- * The scan is gskril/reverse-evm-indexer: it walks backwards from the
- * finalized block so the newest registrations show up first, shrinks its chunk
- * to the RPC's range limit, and saves every chunk to IndexedDB so a later visit
- * only scans the blocks added since. Blocks above the finalized one are
- * re-fetched on every scan and never saved, so reorgs need no bookkeeping.
- */
+// Registrations made through the site: the registrar's NameRegistered logs
+// for our referrer, scanned newest first by reverse-evm-indexer.
 
 /** Blocks from the start of 2026-10-27 UTC, before the referrer shipped (#20) */
 const FLOORS: Record<SupportedChainId, bigint> = {
@@ -50,18 +42,15 @@ export interface Registration {
   blockNumber: string
   logIndex: number
   transactionHash: Hex
-  /** Unix seconds, absent if the block header couldn't be read */
   timestamp?: string
 }
 
 export interface ScanState {
-  /** `saved` is a past scan read back from storage, before anything is fetched */
   status: 'saved' | 'scanning' | 'done' | 'error'
   error?: string
   floor: bigint
   finalizedHead?: bigint
   scannedDownTo?: bigint
-  /** Newest first, including the unsaved tip window */
   registrations: Registration[]
 }
 
@@ -102,10 +91,7 @@ const toRegistration = (e: Entry<Registered>): Registration => ({
   ...(e.timestamp !== undefined ? { timestamp: e.timestamp.toString() } : {}),
 })
 
-function toState(
-  chainId: SupportedChainId,
-  s: Snapshot<Registered>
-): ScanState {
+function toState(s: Snapshot<Registered>): ScanState {
   const status: ScanState['status'] =
     s.status === 'saved' || s.status === 'idle'
       ? 'saved'
@@ -117,7 +103,7 @@ function toState(
   return {
     status,
     error: s.error,
-    floor: s.floor ?? FLOORS[chainId],
+    floor: s.floor,
     finalizedHead: s.finalizedHead,
     scannedDownTo: s.scannedDownTo,
     registrations: s.entries.map(toRegistration),
@@ -129,27 +115,19 @@ export async function loadSavedScan(
   chainId: SupportedChainId
 ): Promise<ScanState | undefined> {
   try {
-    // Scans used to be kept in localStorage: drop the old copy
     localStorage.removeItem(`ens-fairy:registrations:${chainId}`)
     const saved = await indexerFor(chainId).read()
-    return saved.status === 'idle' ? undefined : toState(chainId, saved)
+    return saved.status === 'idle' ? undefined : toState(saved)
   } catch {
     return undefined
   }
 }
 
-/**
- * Deletes the saved scan. Waits for a scan running in another tab; aborting
- * `signal` gives up waiting, so a stopped rescan deletes nothing.
- */
-export async function clearCheckpoint(
+/** Waits for a scan in another tab; aborting `signal` deletes nothing */
+export const clearCheckpoint = (
   chainId: SupportedChainId,
-  signal?: AbortSignal
-) {
-  await indexerFor(chainId).reset(signal ? { signal } : {})
-}
-
-class ScanError extends Error {}
+  signal: AbortSignal
+) => indexerFor(chainId).reset({ signal })
 
 /** A client for the RPC the visitor entered, checked to be on `chainId` */
 export async function connectRpc(rpcUrl: string, chainId: SupportedChainId) {
@@ -160,14 +138,11 @@ export async function connectRpc(rpcUrl: string, chainId: SupportedChainId) {
   })
   const actual = await client.getChainId()
   if (actual !== chainId)
-    throw new ScanError(`This RPC is for chain ${actual}, not ${chain.name}.`)
+    throw new Error(`This RPC is for chain ${actual}, not ${chain.name}.`)
   return client as PublicClient
 }
 
-/**
- * Scans, or follows a scan running in another tab. Resolves with the final
- * state; RPC failures come back as status `error`, not a rejection.
- */
+/** RPC failures resolve with status `error` */
 export async function scanRegistrations({
   client,
   chainId,
@@ -182,7 +157,7 @@ export async function scanRegistrations({
   const result = await indexerFor(chainId).run({
     client,
     signal,
-    onProgress: (s) => onProgress(toState(chainId, s)),
+    onProgress: (s) => onProgress(toState(s)),
   })
-  return toState(chainId, result)
+  return toState(result)
 }
