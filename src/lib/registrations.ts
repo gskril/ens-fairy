@@ -138,8 +138,15 @@ export async function loadSavedScan(
   }
 }
 
-export async function clearCheckpoint(chainId: SupportedChainId) {
-  await indexerFor(chainId).reset()
+/**
+ * Deletes the saved scan. Waits for a scan running in another tab; aborting
+ * `signal` gives up waiting, so a stopped rescan deletes nothing.
+ */
+export async function clearCheckpoint(
+  chainId: SupportedChainId,
+  signal?: AbortSignal
+) {
+  await indexerFor(chainId).reset(signal ? { signal } : {})
 }
 
 class ScanError extends Error {}

@@ -27,7 +27,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-hot-toast": "^2.6.1",
-    "reverse-evm-indexer": "github:gskril/reverse-evm-indexer#1ad6b38",
+    "reverse-evm-indexer": "github:gskril/reverse-evm-indexer#52bc652",
     "uqr": "^0.1.3",
     "viem": "^2.57.11",
     "wagmi": "^3.7.9",

@@ -117,7 +117,7 @@ export function Admin() {
       if (rpcUrl === DEFAULT_RPCS[chainId])
         localStorage.removeItem(rpcKey(chainId))
       else localStorage.setItem(rpcKey(chainId), rpcUrl)
-      if (fresh) await clearCheckpoint(chainId)
+      if (fresh) await clearCheckpoint(chainId, controller.signal)
       if (controller.signal.aborted) return
       const result = await scanRegistrations({
         client,
