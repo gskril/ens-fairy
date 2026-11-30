@@ -85,10 +85,17 @@ export function Admin() {
   // before fetching, so they can swap in a custom RPC first. The scan then
   // picks up where the last visit left off.
   useEffect(() => {
+    let current = true
     setRpcInput(savedRpc(chainId))
-    setScan(loadSavedScan(chainId))
+    setScan(undefined)
+    loadSavedScan(chainId).then((saved) => {
+      if (current) setScan(saved)
+    })
     setConnectError(undefined)
-    return () => abort.current?.abort()
+    return () => {
+      current = false
+      abort.current?.abort()
+    }
   }, [chainId])
 
   function selectNetwork(next: SupportedChainId) {
@@ -110,11 +117,11 @@ export function Admin() {
       if (rpcUrl === DEFAULT_RPCS[chainId])
         localStorage.removeItem(rpcKey(chainId))
       else localStorage.setItem(rpcKey(chainId), rpcUrl)
-      if (fresh) clearCheckpoint(chainId)
+      if (fresh) await clearCheckpoint(chainId, controller.signal)
+      if (controller.signal.aborted) return
       const result = await scanRegistrations({
         client,
         chainId,
-        rpcUrl,
         signal: controller.signal,
         onProgress: (state) => {
           if (!controller.signal.aborted) setScan(state)
@@ -124,7 +131,8 @@ export function Admin() {
     } catch (e) {
       if (controller.signal.aborted) return
       setConnectError(shortMessage(e))
-      setScan(loadSavedScan(chainId))
+      const saved = await loadSavedScan(chainId)
+      if (!controller.signal.aborted) setScan(saved)
     } finally {
       if (abort.current === controller) setRunning(false)
     }
