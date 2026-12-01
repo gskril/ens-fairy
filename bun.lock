@@ -16,7 +16,7 @@
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
         "react-hot-toast": "^2.6.1",
-        "reverse-evm-indexer": "github:gskril/reverse-evm-indexer#2e8bc19",
+        "reverse-evm-indexer": "https://pkg.pr.new/gskril/reverse-evm-indexer@be52a17",
         "uqr": "^0.1.3",
         "viem": "^2.57.11",
         "wagmi": "^3.7.9",
@@ -913,7 +913,7 @@
 
     "require-main-filename": ["require-main-filename@2.0.0", "", {}, "sha512-NKN5kMDylKuldxYLSUfrbo5Tuzh4hd+2E8NPPX02mZtn1VuREQToYe/ZdlJy+J3uCpfaiGF05e7B8W0iXbQHmg=="],
 
-    "reverse-evm-indexer": ["reverse-evm-indexer@github:gskril/reverse-evm-indexer#2e8bc19", { "peerDependencies": { "viem": "^2.57.9" } }, "gskril-reverse-evm-indexer-2e8bc19", "sha512-6Lj/GogbgMLQYNr88St1My9nTP+DpwufqOd0rS1Krc33ZOTjBrkb9QX6UUE9P8W/JEi4esbxJ1k4Q7pEnqgxmQ=="],
+    "reverse-evm-indexer": ["reverse-evm-indexer@https://pkg.pr.new/gskril/reverse-evm-indexer@be52a17", { "peerDependencies": { "viem": "^2.57.9" } }, "sha512-SOUwDr/SaAfCQ1+TdqT/WqvGUBnwxPpG/7Vk9AJdnDTcVzbHxzcJ+X34o9EGq/zScMIM/5F4CJZFE/W4f/QhlA=="],
 
     "rolldown": ["rolldown@1.2.15", "", { "dependencies": { "@oxc-project/types": "=0.155.0", "@rolldown/pluginutils": "^1.0.0" }, "optionalDependencies": { "@rolldown/binding-android-arm-eabi": "1.2.15", "@rolldown/binding-android-arm64": "1.2.15", "@rolldown/binding-darwin-arm64": "1.2.15", "@rolldown/binding-darwin-x64": "1.2.15", "@rolldown/binding-freebsd-x64": "1.2.15", "@rolldown/binding-linux-arm-gnueabihf": "1.2.15", "@rolldown/binding-linux-arm64-gnu": "1.2.15", "@rolldown/binding-linux-arm64-musl": "1.2.15", "@rolldown/binding-linux-ppc64-gnu": "1.2.15", "@rolldown/binding-linux-s390x-gnu": "1.2.15", "@rolldown/binding-linux-x64-gnu": "1.2.15", "@rolldown/binding-linux-x64-musl": "1.2.15", "@rolldown/binding-openharmony-arm64": "1.2.15", "@rolldown/binding-win32-arm64-msvc": "1.2.15", "@rolldown/binding-win32-x64-msvc": "1.2.15" }, "bin": { "rolldown": "./bin/cli.mjs" } }, "sha512-6odND+fel5zVw3I4Yc2e69gvguDnX0CAAGiNDZSq4ik5WUcaLrkD2GLuog0XcODbor31hZ5ayEMgVDno+KPV5g=="],
 
