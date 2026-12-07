@@ -457,7 +457,7 @@ contract FairyResolver is ERC165, IRecordResolver, IERC7996 {
     /// @dev ENSv2 .eth registries (what @ensdomains/ensjs calls `ensRegistry`).
     function _ethRegistry(uint256 chainId) private pure returns (address) {
         if (chainId == 1) return 0xf60aba43E1f7F3DAB1186Ff03B561401C9Df85E2;
-        if (chainId == 11155111) return 0xD4eBcbBdF463C9c45784603Db0dDD499BC44A8B4;
+        if (chainId == 11155111) return 0x8883AD83d864B980E4E59616064435a3E4e13Da0;
         revert UnsupportedChain(chainId);
     }
 

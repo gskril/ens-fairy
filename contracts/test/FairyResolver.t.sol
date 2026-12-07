@@ -40,12 +40,12 @@ interface IMintable {
 ///   SEPOLIA_RPC_URL=... forge test
 contract FairyResolverTest is Test {
     // ENSv2 on Sepolia (matches @ensdomains/ensjs)
-    IETHRegistrar constant REGISTRAR = IETHRegistrar(0xf633e7FC17e2bbE0D0965D18ec1821dcB754a3d3);
+    IETHRegistrar constant REGISTRAR = IETHRegistrar(0xCb652D346b20CddECcae9083Bcf4B3A0a7999E4c);
     IPermissionedRegistry constant ETH_REGISTRY =
-        IPermissionedRegistry(0xD4eBcbBdF463C9c45784603Db0dDD499BC44A8B4);
+        IPermissionedRegistry(0x8883AD83d864B980E4E59616064435a3E4e13Da0);
     IUniversalResolver constant UNIVERSAL_RESOLVER =
         IUniversalResolver(0xeEeEEEeE14D718C2B47D9923Deab1335E144EeEe);
-    address constant USDC = 0x240b0316Df57887DBBE58b586508b19e633a14aa;
+    address constant USDC = 0xF1ec463D35890E30A0cC58250DB3D10Da59966D6;
 
     uint64 constant DURATION = 365 days;
 

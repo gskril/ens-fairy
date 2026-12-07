@@ -16,7 +16,7 @@
     "contracts:test": "cd contracts && forge test"
   },
   "dependencies": {
-    "@ensdomains/ensjs": "^5.2.6",
+    "@ensdomains/ensjs": "^5.4.1",
     "@ensdomains/ensjs-abi": "5.0.4",
     "@fontsource-variable/geist-mono": "^5.3.0",
     "@fontsource-variable/inter-tight": "^5.3.0",
