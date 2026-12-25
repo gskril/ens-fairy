@@ -28,15 +28,11 @@ import {
 import {
   type SupportedChainId,
   chains,
+  getChain,
   isSupportedChain,
   mainnet,
   sepolia,
 } from './lib/wagmi'
-
-const CHAIN_NAMES: Record<SupportedChainId, string> = {
-  [mainnet.id]: 'Ethereum',
-  [sepolia.id]: 'Sepolia',
-}
 
 export function App() {
   const { isConnected, chainId: walletChainId } = useConnection()
@@ -235,7 +231,7 @@ export function App() {
                   recipientInput.trim() !== recipient.recipient.name
                     ? recipient.recipient.name
                     : recipient.recipient && recipientInput.includes('.')
-                      ? `${recipient.recipient.address.slice(0, 6)}…${recipient.recipient.address.slice(-4)}`
+                      ? shortenAddress(recipient.recipient.address)
                       : undefined
                 }
                 onChange={(e) => setRecipientInput(e.target.value)}
@@ -389,12 +385,12 @@ function Maintenance({
     <div role="status" {...cx(styles.card(), styles.maintenance())}>
       <h2 {...styles.maintenanceTitle()}>Down for maintenance</h2>
       <p {...styles.maintenanceText()}>
-        Gifting on {CHAIN_NAMES[chainId]} is paused while ENS Fairy gets ready
+        Gifting on {getChain(chainId).name} is paused while ENS Fairy gets ready
         for ENSv2. Check back soon.
       </p>
       {live && isConnected && (
         <Button loading={isSwitching} onClick={() => onSwitch(live.id)}>
-          Switch to {CHAIN_NAMES[live.id]}
+          Switch to {live.name}
         </Button>
       )}
     </div>

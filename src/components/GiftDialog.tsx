@@ -146,11 +146,7 @@ const STEPS: { id: StepId; title: (symbol: string) => string }[] = [
 ]
 
 /** With a wallet batch, approval and commit are one confirmation */
-const BATCHED_STEPS: typeof STEPS = [
-  { id: 'commit', title: () => 'Reserve the name' },
-  { id: 'wait', title: () => 'Wait a minute' },
-  { id: 'register', title: () => 'Complete registration' },
-]
+const BATCHED_STEPS = STEPS.slice(1)
 
 function Steps({
   state,
@@ -183,26 +179,18 @@ function Steps({
                 state.txStatus === 'confirm' &&
                 !hash &&
                 'Confirming…'}
-              {status === 'active' && state.txStatus === 'confirm' && hash && (
-                <a
-                  href={`${explorerUrl(params.chainId)}/tx/${hash}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  {...styles.link()}
-                >
-                  Confirming…
-                </a>
-              )}
-              {status === 'done' && hash && (
-                <a
-                  href={`${explorerUrl(params.chainId)}/tx/${hash}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  {...styles.link()}
-                >
-                  View
-                </a>
-              )}
+              {hash &&
+                (status === 'done' ||
+                  (status === 'active' && state.txStatus === 'confirm')) && (
+                  <a
+                    href={`${explorerUrl(params.chainId)}/tx/${hash}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    {...styles.link()}
+                  >
+                    {status === 'done' ? 'View' : 'Confirming…'}
+                  </a>
+                )}
             </span>
           </li>
         )
@@ -412,7 +400,6 @@ namespace styles {
       transitionProperty: 'background-color, color',
       transitionDuration: '200ms',
     },
-    defaultVariants: { status: 'pending' },
     variants: {
       status: {
         pending: { color: 'var(--text-secondary)' },
