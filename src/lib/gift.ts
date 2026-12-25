@@ -77,23 +77,6 @@ export async function getGiftPrice(
   return { base, premium, total: base + premium }
 }
 
-export type RegistrationParams = {
-  label: string
-  owner: Address
-  duration: number
-  secret: Hex
-  resolverAddress: Address
-  referrer: Hex
-  paymentToken: Address
-}
-
-export function getRegisterWriteParameters(
-  wallet: Client<Transport, EnsChain, Account>,
-  params: RegistrationParams
-) {
-  return registerNameWriteParameters(wallet, params)
-}
-
 export type GiftCall = { to: Address; data: Hex }
 
 export type GiftSetup = {

@@ -1,5 +1,9 @@
 import { randomSecret } from '@ensdomains/ensjs/utils'
-import { commitName, registerName } from '@ensdomains/ensjs/wallet'
+import {
+  commitName,
+  registerName,
+  registerNameWriteParameters,
+} from '@ensdomains/ensjs/wallet'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   type Account,
@@ -36,7 +40,6 @@ import {
   getGiftCalls,
   getGiftPrice,
   getPaymentTokenAddress,
-  getRegisterWriteParameters,
   getRegistrarAddress,
   getRevertError,
   yearsToSeconds,
@@ -213,16 +216,14 @@ export function useGiftFlow(params: GiftParams | undefined) {
   const mounted = useRef(true)
 
   const update = useCallback((next: Partial<GiftState>) => {
-    if (mounted.current) setState((prev) => ({ ...prev, ...next }))
+    setState((prev) => ({ ...prev, ...next }))
   }, [])
 
   const setHash = useCallback((step: StepId, hash: Hash) => {
-    if (mounted.current) {
-      setState((prev) => ({
-        ...prev,
-        hashes: { ...prev.hashes, [step]: hash },
-      }))
-    }
+    setState((prev) => ({
+      ...prev,
+      hashes: { ...prev.hashes, [step]: hash },
+    }))
   }, [])
 
   useEffect(() => {
@@ -299,7 +300,7 @@ export function useGiftFlow(params: GiftParams | undefined) {
       const { wallet } = await getClients()
       update({ phase: 'wait', txStatus: undefined, error: undefined })
 
-      const register = getRegisterWriteParameters(wallet, {
+      const register = registerNameWriteParameters(wallet, {
         ...registrationParams(draft),
         paymentToken: getPaymentTokenAddress(wallet.chain, params.token),
       })
@@ -532,7 +533,7 @@ export function useGiftFlow(params: GiftParams | undefined) {
   ])
 
   /** 4. Reveal the commitment and pay for the name. */
-  const register = useCallback(async () => {
+  const register = async () => {
     if (!params || running.current) return
     running.current = true
     update({ phase: 'register', txStatus: 'sign', error: undefined })
@@ -562,15 +563,7 @@ export function useGiftFlow(params: GiftParams | undefined) {
     } finally {
       running.current = false
     }
-  }, [
-    getClients,
-    getDraft,
-    params,
-    registrationParams,
-    setHash,
-    topUpAllowance,
-    update,
-  ])
+  }
 
   // Resume a gift that was committed before the page was closed
   useEffect(() => {
@@ -584,12 +577,12 @@ export function useGiftFlow(params: GiftParams | undefined) {
     })
   }, [params])
 
-  const retry = useCallback(() => {
+  const retry = () => {
     if (state.phase === 'register' || (state.phase === 'wait' && state.ready)) {
       return register()
     }
     return start()
-  }, [register, start, state.phase, state.ready])
+  }
 
   return { state, start, register, retry }
 }

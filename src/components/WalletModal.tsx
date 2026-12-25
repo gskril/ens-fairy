@@ -14,7 +14,7 @@ import { Button, Spinner } from './ui'
 function useWalletOptions() {
   const connectors = useConnectors()
   const announced = connectors.filter((c) => c.type === 'injected' && c.icon)
-  const hasInjected = typeof window !== 'undefined' && !!window.ethereum
+  const hasInjected = !!window.ethereum
 
   return connectors.filter((connector) => {
     if (connector.id === 'injected') {
