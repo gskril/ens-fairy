@@ -16,6 +16,7 @@ import {
   type Client,
   ContractFunctionRevertedError,
   type Hex,
+  type StateOverride,
   type Transport,
   decodeErrorResult,
   encodeFunctionData,
@@ -157,11 +158,13 @@ export function getGiftCalls(
  * waiting period) against current chain state with `eth_simulateV1`, so a gift
  * that would fail is caught before any gas is spent. Resolves to the first
  * failing call's error, or `undefined` if everything succeeds. Throws if the
- * RPC doesn't support simulation.
+ * RPC doesn't support simulation. `stateOverrides` changes the chain state the
+ * simulation starts from.
  */
 export async function dryRunGift(
   client: Client<Transport, EnsChain>,
-  setup: GiftSetup
+  setup: GiftSetup,
+  stateOverrides?: StateOverride
 ) {
   const { total } = await getGiftPrice(client, setup)
   const calls = getGiftCalls(client, { ...setup, approveAmount: total })
@@ -172,6 +175,7 @@ export async function dryRunGift(
     blocks: [
       {
         calls: [from(calls.approve), from(calls.commit)],
+        stateOverrides,
       },
       {
         blockOverrides: { time: timestamp + 600n },
@@ -220,6 +224,9 @@ export function getErrorMessage(err: unknown) {
   const revert = getRevertError(err)
   if (revert) {
     switch (revert.name) {
+      // A plain `require` message, e.g. USDC's "account is blacklisted"
+      case 'Error':
+        return `Transaction would fail (${revert.args[0]})`
       case 'NameNotAvailable':
         return 'This name was just registered by someone else'
       case 'CommitmentTooOld':

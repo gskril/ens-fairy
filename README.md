@@ -43,10 +43,10 @@ Sepolia's mock USDC and DAI can be minted by anyone. When connected to Sepolia, 
 
 ```bash
 bun run check          # mainnet
-bun run check sepolia  # needs CHECK_ACCOUNT set to an address holding test USDC
+bun run check sepolia
 ```
 
-This dry-runs a full gift against live chain state and reports whether it would succeed.
+This dry-runs a full gift against live chain state and reports whether it would succeed. It simulates from a made-up account that is given USDC for the dry run; set `CHECK_ACCOUNT` to use a real address and its actual balance instead.
 
 ### Registrations page
 
