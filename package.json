@@ -10,7 +10,6 @@
     "deploy": "bun run build && wrangler deploy",
     "typecheck": "tsc -b",
     "format": "prettier --write .",
-    "cf-typegen": "wrangler types",
     "check": "bun scripts/check.ts",
     "contracts:build": "cd contracts && forge build",
     "contracts:test": "cd contracts && forge test"

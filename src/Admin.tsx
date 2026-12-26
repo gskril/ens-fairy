@@ -383,7 +383,6 @@ function Row({
       : 'https://sepolia.app.ens.domains'
   const token = tokenOf(chainId, r.paymentToken)
   const cost = BigInt(r.base) + BigInt(r.premium)
-  // Registrar durations use 365.25-day years, so compare the rounded figure
   const years = (Number(r.duration) / SECONDS_PER_YEAR).toLocaleString(
     undefined,
     { maximumFractionDigits: 2 }

@@ -6,5 +6,4 @@ dist
 .env*.local
 .DS_Store
 *.tsbuildinfo
-worker-configuration.d.ts
 .sim

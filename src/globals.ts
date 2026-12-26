@@ -2,8 +2,8 @@ import { global } from 'zyzz/web'
 
 // Colors and type follow the ENS brand guidelines (ens.domains/brand).
 // ABC Monument Grotesk and ABC Marist are licensed fonts that can't be
-// redistributed, so free stand-ins load from Google Fonts. Self-hosting the
-// licensed files with matching @font-face names will take precedence.
+// redistributed, so free stand-ins are bundled from Fontsource. Self-hosting
+// the licensed files with matching @font-face names will take precedence.
 global({
   ':root': {
     // Primary palette
@@ -19,7 +19,6 @@ global({
     '--border': '#e5e5e5', // Gray 2
     '--border-strong': '#c4c7c8', // Gray 3
     '--green': '#007c23', // Green
-    '--green-light': '#c5ddcc', // Light Green
     '--error': '#f53293', // Magenta
     '--error-text': '#c8176f', // Magenta, darkened for small text contrast
     '--error-light': '#f2c4da', // Light Magenta

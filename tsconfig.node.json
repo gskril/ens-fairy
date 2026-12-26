@@ -14,8 +14,7 @@
     ],
     "strict": true,
     "noEmit": true,
-    "skipLibCheck": true,
-    "allowImportingTsExtensions": true
+    "skipLibCheck": true
   },
   "include": [
     "vite.config.ts",
