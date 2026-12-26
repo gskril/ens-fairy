@@ -210,21 +210,42 @@ export function isSameGift(a: GiftParams, b: GiftParams) {
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
+const IDLE: GiftState = { phase: 'idle', hashes: {} }
+
+/**
+ * Runs the gift for `params`. A run keeps going when another gift is opened,
+ * so state, the running flag and the draft are all kept per gift. Callbacks
+ * are bound to the gift they were created for and only ever touch its entry.
+ */
 export function useGiftFlow(params: GiftParams | undefined) {
-  const [state, setState] = useState<GiftState>({ phase: 'idle', hashes: {} })
-  const running = useRef(false)
+  const key = params ? draftKey(params) : ''
+  const [states, setStates] = useState<Record<string, GiftState>>({})
+  const state = states[key] ?? IDLE
+  const running = useRef(new Set<string>())
+  /** The draft each run committed with, even if its saved copy is dismissed */
+  const drafts = useRef(new Map<string, Draft>())
   const mounted = useRef(true)
 
-  const update = useCallback((next: Partial<GiftState>) => {
-    setState((prev) => ({ ...prev, ...next }))
-  }, [])
+  const update = useCallback(
+    (next: Partial<GiftState>) => {
+      setStates((prev) => ({
+        ...prev,
+        [key]: { ...(prev[key] ?? IDLE), ...next },
+      }))
+    },
+    [key]
+  )
 
-  const setHash = useCallback((step: StepId, hash: Hash) => {
-    setState((prev) => ({
-      ...prev,
-      hashes: { ...prev.hashes, [step]: hash },
-    }))
-  }, [])
+  const setHash = useCallback(
+    (step: StepId, hash: Hash) => {
+      setStates((prev) => {
+        const current = prev[key] ?? IDLE
+        const hashes = { ...current.hashes, [step]: hash }
+        return { ...prev, [key]: { ...current, hashes } }
+      })
+    },
+    [key]
+  )
 
   useEffect(() => {
     mounted.current = true
@@ -242,8 +263,9 @@ export function useGiftFlow(params: GiftParams | undefined) {
       draft = { secret: randomSecret(), resolver, referrer: FAIRY_REFERRER }
       saveDraft(params, draft)
     }
+    drafts.current.set(key, draft)
     return draft
-  }, [params])
+  }, [key, params])
 
   const getClients = useCallback(async () => {
     if (!params) throw new Error('Missing gift details')
@@ -381,8 +403,8 @@ export function useGiftFlow(params: GiftParams | undefined) {
 
   /** Runs every step up to the waiting period, resuming saved progress. */
   const start = useCallback(async () => {
-    if (!params || running.current) return
-    running.current = true
+    if (!params || running.current.has(key)) return
+    running.current.add(key)
     update({ error: undefined, resumable: undefined })
 
     try {
@@ -518,12 +540,13 @@ export function useGiftFlow(params: GiftParams | undefined) {
     } catch (err) {
       update({ error: getErrorMessage(err) })
     } finally {
-      running.current = false
+      running.current.delete(key)
     }
   }, [
     finishBatch,
     getClients,
     getDraft,
+    key,
     params,
     registrationParams,
     setHash,
@@ -534,13 +557,13 @@ export function useGiftFlow(params: GiftParams | undefined) {
 
   /** 4. Reveal the commitment and pay for the name. */
   const register = async () => {
-    if (!params || running.current) return
-    running.current = true
+    if (!params || running.current.has(key)) return
+    running.current.add(key)
     update({ phase: 'register', txStatus: 'sign', error: undefined })
 
     try {
       const { wallet } = await getClients()
-      const draft = getDraft()
+      const draft = drafts.current.get(key) ?? getDraft()
       await topUpAllowance()
       update({ txStatus: 'sign' })
       const hash = await registerName(wallet, {
@@ -561,21 +584,25 @@ export function useGiftFlow(params: GiftParams | undefined) {
     } catch (err) {
       update({ error: getErrorMessage(err) })
     } finally {
-      running.current = false
+      running.current.delete(key)
     }
   }
 
-  // Resume a gift that was committed before the page was closed
+  // Load a gift's saved progress when it's opened, unless it's still running,
+  // in which case its state is already live
   useEffect(() => {
-    if (!params) return
+    if (!params || running.current.has(key)) return
     const draft = loadDraft(params)
-    setState({
-      phase: draft?.commitHash ? 'wait' : 'idle',
-      batched: !!draft?.batchId || undefined,
-      resumable: !!(draft?.commitHash || draft?.batchId) || undefined,
-      hashes: draft?.commitHash ? { commit: draft.commitHash } : {},
-    })
-  }, [params])
+    setStates((prev) => ({
+      ...prev,
+      [key]: {
+        phase: draft?.commitHash ? 'wait' : 'idle',
+        batched: !!draft?.batchId || undefined,
+        resumable: !!(draft?.commitHash || draft?.batchId) || undefined,
+        hashes: draft?.commitHash ? { commit: draft.commitHash } : {},
+      },
+    }))
+  }, [key, params])
 
   const retry = () => {
     if (state.phase === 'register' || (state.phase === 'wait' && state.ready)) {
